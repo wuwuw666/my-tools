@@ -4,7 +4,7 @@
   const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   let state=C.empty(),storageProblem='',wordIndex=0,grammarIndex=0,dictationIndex=0,passageId='',recognition=null;
   try{const saved=localStorage.getItem(KEY);if(saved)state=C.validateBackup({app:'little-study-lab',data:JSON.parse(saved)});}catch{storageProblem='本机学习记录暂时无法读取。当前可继续练习，请先导出备份；原存储内容没有被自动清除。';}
-  let writeBlocked=!!storageProblem;
+  let writeBlocked=!!storageProblem,disposeLesson=null;
   function save(){
     if(writeBlocked){notice(storageProblem);return false;}
     try{localStorage.setItem(KEY,JSON.stringify(state));return true;}catch{notice('浏览器未能保存。当前会话仍可练习，请尽快到“学习记录”导出备份。');return false;}
@@ -12,7 +12,7 @@
   function notice(message){$('saveWarning').hidden=!message;$('saveWarning').textContent=message;}
   notice(storageProblem);
   const titles={math:['数学，把道理想明白。','先动手理解，再用练习检验。几何、小数乘除法和错题，都在这里。'],english:['英语，把会认变成会用。','练一点语法，拼几个单词，再把容易错的地方练熟。'],chinese:['语文，读准、写对、记牢。','把老师要求的生字词和课文放进来，听写、背诵，再认真核对。'],records:['每一次练习，都有迹可循。','只统计这台设备、这个浏览器中的学习记录。记得定期导出备份。']};
-  const menus={math:[['math','数学工具箱'],['geometry','几何 · 底和高'],['math-decimal','小数乘法与除法'],['math-review','数学错题']],english:[['english','英语工具箱'],['english-grammar','语法小练习'],['english-spelling','键盘拼写单词'],['english-review','错题与生词复习']],chinese:[['chinese','语文工具箱'],['chinese-dictation','生字词听写'],['chinese-recite','课文背诵对照'],['chinese-review','听写与背诵错题']],records:[['records','学习记录与备份']]};
+  const menus={math:[['math','数学工具箱'],['geometry','几何 · 底和高'],['math-coop','鸡兔同笼'],['math-decimal','小数乘法与除法'],['math-review','数学错题']],english:[['english','英语工具箱'],['english-grammar','语法小练习'],['english-spelling','键盘拼写单词'],['english-review','错题与生词复习']],chinese:[['chinese','语文工具箱'],['chinese-dictation','生字词听写'],['chinese-recite','课文背诵对照'],['chinese-review','听写与背诵错题']],records:[['records','学习记录与备份']]};
   function stats(){
     const today=new Date().toDateString();$('todayCount').textContent=state.history.filter(x=>new Date(x.at).toDateString()===today).length;
     $('pendingCount').textContent=state.mistakes.filter(x=>x.streak<3).length;$('masteredCount').textContent=state.mistakes.filter(x=>x.streak>=3).length;
@@ -30,6 +30,7 @@
   function heading(title,lead,badge='五年级 · 自主练习'){return `<span class="badge">${esc(badge)}</span><h2>${esc(title)}</h2><p class="lead">${esc(lead)}</p>`;}
   function overview(subject){
     const cards={math:[['几何实验室','拖顶点、画高、拼图，看见图形之间的关系。','./#triangleLab','进入几何实验室'],['小数乘法与除法','从一位小数开始，算完还可以看方法与验算。','#math-decimal','开始计算'],['数学错题','计算练习做错后自动记下来，再答对三次标为已掌握。','#math-review','去复习']],english:[['语法小练习','be 动词、第三人称单数、时态和介词，做题后看解释。','#english-grammar','练习语法'],['键盘拼写单词','看中文或听发音，亲手拼出单词；拼错自动进入生词本。','#english-spelling','开始拼写'],['错题与生词复习','语法错误和拼写错误放在一起，也能按题型筛选。','#english-review','复习英语']],chinese:[['生字词听写','请浏览器朗读词语，键盘作答或在纸上写好后由家长核对。','#chinese-dictation','开始听写'],['课文背诵对照','添加指定课文，隐藏原文后背诵，再用输入的文字核对。','#chinese-recite','背诵课文'],['听写与背诵错题','容易漏写、记错的内容会留下来，下一次再练。','#chinese-review','复习语文']]};
+    if(subject==='math')cards.math.splice(1,0,['鸡兔同笼','点图把鸡换成兔子，试着用 17 只动物凑出 42 条腿。','#math-coop','打开动物笼']);
     $('workspace').innerHTML=heading('今天想从哪里开始？','内置内容是练习示例，不对应某一套教材；单词、生字词和课文可以自行添加。')+`<div class="cards">${cards[subject].map(([name,desc,url,action])=>`<article class="subject-card"><h3>${name}</h3><p>${desc}</p><a href="${url}">${action} →</a></article>`).join('')}</div>`;
   }
   function renderDecimal(){
@@ -103,11 +104,15 @@
     $('importBackup').onclick=()=>$('backupFile').click();$('backupFile').onchange=async()=>{const file=$('backupFile').files[0];if(!file)return;try{if(file.size>16*1024*1024)throw Error('备份超过 16 MB，请确认文件是否正确。');const imported=C.validateBackup(JSON.parse(await file.text()));const merged=C.merge(state,imported);try{localStorage.setItem(KEY+'.before-import',JSON.stringify(state));}catch{throw Error('无法保存导入前的恢复记录。请先导出当前记录，释放存储空间后再导入。');}state=merged;$('exportBeforeImport').hidden=false;writeBlocked=false;storageProblem='';notice('');const saved=save();stats();$('backupStatus').textContent=saved?'备份已合并。已有的练习记录和词表会保留。':'已在当前会话合并，但浏览器保存失败，请立即导出。';}catch(error){$('backupStatus').textContent=`没有导入：${error.message}`;}$('backupFile').value='';};
   }
   function route(){
+    if(disposeLesson){disposeLesson();disposeLesson=null;}
     stopRecognition();if('speechSynthesis' in window)speechSynthesis.cancel();
     const requested=location.hash.slice(1)||'math',subject=requested.startsWith('english')?'english':requested.startsWith('chinese')?'chinese':requested==='records'?'records':'math',key=[...menus[subject].map(x=>x[0])].includes(requested)?requested:subject;
     document.title=`${titles[subject][0]} · 小小学习实验室`;$('subjectTitle').textContent=titles[subject][0];$('subjectLead').textContent=titles[subject][1];document.querySelectorAll('[data-subject]').forEach(a=>{if(a.dataset.subject===subject)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
     $('toolNav').innerHTML=menus[subject].map(([id,label])=>`<a href="${id==='geometry'?'./#triangleLab':'#'+id}" ${id===key?'aria-current="page"':''}>${label}</a>`).join('');stats();
-    if(key==='records')renderRecords();else if(key==='math-decimal')renderDecimal();else if(key==='english-grammar')renderGrammar();else if(key==='english-spelling')renderSpelling();else if(key==='chinese-dictation')renderDictation();else if(key==='chinese-recite')renderRecitation();else if(key.endsWith('-review'))renderReview(subject);else overview(subject);
+    if(key==='math-coop'){
+      document.title='鸡兔同笼 · 小小学习实验室';
+      disposeLesson=window.CoopUI.mount($('workspace'));
+    }else if(key==='records')renderRecords();else if(key==='math-decimal')renderDecimal();else if(key==='english-grammar')renderGrammar();else if(key==='english-spelling')renderSpelling();else if(key==='chinese-dictation')renderDictation();else if(key==='chinese-recite')renderRecitation();else if(key.endsWith('-review'))renderReview(subject);else overview(subject);
   }
-  window.addEventListener('hashchange',route);window.addEventListener('pagehide',()=>{stopRecognition();if('speechSynthesis' in window)speechSynthesis.cancel();});route();
+  window.addEventListener('hashchange',route);window.addEventListener('pageshow',e=>{if(e.persisted)route();});window.addEventListener('pagehide',()=>{if(disposeLesson)disposeLesson();stopRecognition();if('speechSynthesis' in window)speechSynthesis.cancel();});route();
 })();

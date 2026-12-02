@@ -12,6 +12,9 @@
   // Draw each foot separately so children can count the legs in the pictures.
   const drawings = `<svg class="coop-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
+      <symbol id="coop-leg" viewBox="0 0 16 22">
+        <path d="M6 3v12q0 3 3 3h4" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+      </symbol>
       <symbol id="coop-hen" viewBox="0 0 96 78">
         <ellipse cx="47" cy="72" rx="33" ry="3.3" fill="#d9c7a1" opacity=".48"/>
         <g fill="none" stroke="#9f6035" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -48,6 +51,10 @@
     return `<svg viewBox="0 0 96 78" aria-hidden="true" focusable="false"><use href="#coop-${rabbit ? 'bun' : 'hen'}"/></svg>`;
   }
 
+  function legMarks(count) {
+    return '<svg class="coop-leg" viewBox="0 0 16 22" aria-hidden="true" focusable="false"><use href="#coop-leg"/></svg>'.repeat(count);
+  }
+
   function mount(workspace) {
     document.body.classList.add('coop-active');
     const animals = Array(heads).fill(false);
@@ -65,6 +72,31 @@
         </div>
       </header>
       <div class="coop-body">
+        <section class="coop-model" aria-labelledby="coop-model-title">
+          <h2 id="coop-model-title">为什么用 8 除以 2？</h2>
+          <p>先把 17 只动物都当作鸡，每只先数 2 条腿。把题目里的 <b>42 条腿</b>排一排：</p>
+          <div class="coop-strip" role="img" aria-label="42 条腿中，棕色的 34 条已经算过，紫色的 8 条还要分。">
+            <div class="coop-base-strip"><b>已算过的 34 条</b><div class="coop-strokes">${legMarks(startingLegs)}</div></div>
+            <div class="coop-extra-strip"><b>多出的 8 条</b><div class="coop-strokes">${legMarks(missingLegs)}</div></div>
+          </div>
+          <p class="coop-subtract">17 × 2 = 34（条）<span>42 − 34 = 8（条）</span></p>
+          <h3>把多出的 8 条腿分给兔子</h3>
+          <div class="coop-one-rabbit" role="img" aria-label="一只兔子的四条腿等于已经数过的两条加上还要补的两条。">
+            <figure>${picture(true)}<figcaption>一只兔有 4 条</figcaption></figure><b>=</b>
+            <figure><span>${legMarks(chickenLegs)}</span><figcaption>已数过 2 条</figcaption></figure><b>+</b>
+            <figure><span>${legMarks(extraPerRabbit)}</span><figcaption>还要补 2 条</figcaption></figure>
+          </div>
+          <p>刚才把它当作鸡，已经数了 2 条。现在只要补 <strong>4 − 2 = 2 条腿</strong>，就能把这一只改成兔子。</p>
+          <div class="coop-sharing">
+            <div class="coop-pile"><b>还没分的腿</b><span data-remaining></span><div data-pile></div></div>
+            <div class="coop-recipients"><b>每一组给一只兔子</b><div data-recipients></div><small data-group-sum></small></div>
+          </div>
+          <div class="coop-actions"><button type="button" class="primary" data-give>分出 2 条腿</button><button type="button" data-take>收回 2 条腿</button></div>
+          <p class="coop-share-note" data-share-note></p>
+          <div class="coop-quotient" hidden>
+            <div><b>8</b><small>多出的腿数</small></div><span>÷</span><div><b>2</b><small>每只兔补的腿数</small></div><span>=</span><div><b>4</b><small>兔子只数</small></div>
+          </div>
+        </section>
         <div class="coop-board-heading"><h2>动手换一换</h2>
           <div class="coop-counts"><span>鸡 <b data-chickens></b> 只</span><span>兔 <b data-rabbits></b> 只</span></div>
         </div>
@@ -73,9 +105,7 @@
         <div class="coop-reading">
           <div><small>头数</small><strong>17 <em>个</em></strong></div>
           <div><small>现在的腿数</small><strong><span data-legs></span> <em>条</em></strong></div>
-          <div class="coop-gap"><b data-gap></b>
-            <div class="coop-pairs" aria-hidden="true">${'<i></i>'.repeat(missingLegs)}</div>
-          </div>
+          <div class="coop-gap"><b data-gap></b></div>
         </div>
         <div class="coop-actions"><button class="primary" type="button" data-play></button>
           <button type="button" data-reset>重新开始</button></div>
@@ -111,6 +141,28 @@
       paused = canResume;
     }
 
+    function showGroups(rabbits, gap) {
+      const groups = Math.min(rabbits, missingLegs / extraPerRabbit);
+      const remaining = missingLegs - groups * extraPerRabbit;
+      find('[data-remaining]').textContent = `${remaining} 条`;
+      find('[data-pile]').innerHTML = remaining ? legMarks(remaining) : '<small>分完了</small>';
+      find('[data-recipients]').innerHTML = groups
+        ? Array.from({length: groups}, (_, i) => `<figure class="coop-pair-card"><span>${legMarks(extraPerRabbit)}</span>${picture(true)}<figcaption>第 ${i + 1} 只兔</figcaption></figure>`).join('')
+        : '<small>点「分出 2 条腿」，看看第一组给谁。</small>';
+      find('[data-group-sum]').textContent = groups > 1
+        ? `${Array(groups).fill(extraPerRabbit).join(' + ')} = ${groups * extraPerRabbit}（条）` : '';
+      let note = '试着每次分出 2 条腿，数数 8 条腿一共能分几组。';
+      if (gap < 0) note = `8 条腿已经分完了。笼里还有 ${rabbits - groups} 只兔子没分到，按现在的只数，比题目多算了 ${-gap} 条腿。`;
+      else if (gap === 0) note = '8 条腿正好分成 4 组，每组给 1 只兔，所以有 4 只兔子，另外 13 只是鸡。';
+      else if (groups) note = `已经分了 ${groups} 组，找出了 ${groups} 只兔子。还剩 ${remaining} 条腿。`;
+      find('[data-share-note]').textContent = note;
+      find('.coop-quotient').hidden = gap !== 0;
+      find('[data-give]').disabled = remaining === 0;
+      find('[data-take]').disabled = rabbits === 0;
+      find('[data-take]').textContent = gap < 0 ? '撤回多换的兔子' : '收回 2 条腿';
+      return note;
+    }
+
     function refresh() {
       const rabbits = animals.filter(Boolean).length;
       const legs = startingLegs + extraPerRabbit * rabbits;
@@ -128,12 +180,23 @@
       find('[data-legs]').textContent = legs;
       find('[data-gap]').textContent = difference;
       find('.coop-gap').dataset.state = gap === 0 ? 'match' : gap < 0 ? 'over' : 'under';
-      find('.coop-pairs').querySelectorAll('i').forEach((dot, i) => dot.classList.toggle('filled', i < legs - startingLegs));
+      const shareNote = showGroups(rabbits, gap);
       find('.coop-solution').hidden = gap !== 0;
-      find('[role="status"]').textContent = `${rabbits} 只兔子，${heads - rabbits} 只鸡，17 个头，${legs} 条腿。${difference}。`;
+      find('[role="status"]').textContent = `${shareNote} 笼里有 ${heads} 个头，${legs} 条腿。${difference}。`;
       play.textContent = timer !== null ? '暂停演示' : paused ? '▶ 继续演示' : '▶ 演示换法';
       reset.disabled = !rabbits && timer === null && !paused;
     }
+
+    find('[data-give]').onclick = () => {
+      stop();
+      animals[animals.indexOf(false)] = true;
+      refresh();
+    };
+    find('[data-take]').onclick = () => {
+      stop();
+      animals[animals.lastIndexOf(true)] = false;
+      refresh();
+    };
 
     play.onclick = () => {
       if (timer !== null) {

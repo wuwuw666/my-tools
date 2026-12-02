@@ -21,91 +21,14 @@
 .coop-question strong { color: #82512a; }
 .coop-key { display: flex; align-items: end; gap: clamp(10px, 2vw, 26px); }
 .coop-key figure { margin: 0; text-align: center; }
-.coop-key figure > svg { display: block; width: clamp(68px, 7.7vw, 102px); margin: 0 auto 3px; }
+.coop-key svg { display: block; width: clamp(68px, 7.7vw, 102px); margin: 0 auto 3px; }
 .coop-key figcaption { font-size: 13px; color: var(--coop-amber); }
 .coop-key figure:last-child figcaption { color: var(--coop-plum); }
 .coop-key b { font-size: 16px; }
-.coop-leg { width: 13px; height: 20px; flex: none; }
 .coop-body { padding: 22px 30px 26px; }
-.coop-model { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #dce4db; }
-.coop-model p { margin: 6px 0 12px; font-size: 15px; }
-.coop-model h3 { margin: 18px 0 3px; font-size: 18px; }
-.coop-strip { display: grid; grid-template-columns: minmax(0, 34fr) minmax(86px, 8fr); gap: 5px; }
-.coop-strip > div { border-radius: 9px; padding: 9px 10px; }
-.coop-base-strip { background: #faf0df; color: var(--coop-amber); }
-.coop-extra-strip { background: #eee7f4; color: var(--coop-plum); }
-.coop-strip b { display: block; font-size: 13px; margin-bottom: 4px; }
-.coop-strokes { display: grid; grid-template-columns: repeat(17, minmax(0, 1fr)); row-gap: 1px; }
-.coop-extra-strip .coop-strokes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.coop-strokes .coop-leg { width: 100%; height: 17px; }
-.coop-model .coop-subtract { display: flex; gap: 0 20px; flex-wrap: wrap; margin: 4px 0 0; color: var(--coop-amber); font-size: 14px; }
-.coop-subtract span { color: var(--coop-plum); }
-.coop-one-rabbit { display: flex; align-items: center; gap: clamp(6px, 2vw, 18px); margin: 6px 0; }
-.coop-one-rabbit figure { display: grid; justify-items: center; margin: 0; }
-.coop-one-rabbit figure > svg { width: 45px; height: 35px; }
-.coop-one-rabbit figure > span { display: flex; align-items: center; justify-content: center; height: 35px; }
-.coop-one-rabbit figcaption { font-size: 13px; }
-.coop-one-rabbit figure:nth-of-type(2) { color: var(--coop-amber); }
-.coop-one-rabbit figure:last-child { color: var(--coop-plum); }
-.coop-one-rabbit .coop-leg { width: 20px; height: 24px; }
-.coop-sharing { display: grid; grid-template-columns: minmax(145px, 1fr) minmax(0, 2fr); gap: 10px; }
-.coop-sharing > div { border: 1px solid #dccfe3; border-radius: 12px; padding: 10px 12px; }
-.coop-pile { background: #f7f2fa; }
-.coop-sharing b { font-size: 14px; }
-.coop-pile [data-remaining] { display: inline-block; margin-left: 8px; font-weight: 700; color: var(--coop-plum); }
-.coop-pile [data-pile] { display: flex; align-items: center; min-height: 58px; color: var(--coop-plum); }
-.coop-pile .coop-leg { width: clamp(12px, 1.4vw, 18px); height: 25px; }
-.coop-recipients [data-recipients] { display: flex; align-items: center; gap: 6px; min-height: 73px; }
-.coop-sharing small { font-size: 13px; color: #686370; }
-.coop-pair-card { margin: 0; display: grid; justify-items: center; width: min(23%, 65px); }
-.coop-pair-card > span {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  width: 80%;
-  color: var(--coop-plum);
-  border: 1px solid #ba9cc9;
-  border-top: 0;
-  border-radius: 0 0 6px 6px;
-}
-.coop-pair-card > span::after { content: ''; position: absolute; bottom: -5px; height: 4px; border-left: 1px solid #ba9cc9; }
-.coop-pair-card > svg { width: 43px; max-width: 100%; margin-top: 4px; }
-.coop-pair-card figcaption { color: #60496e; font-size: 12px; }
-.coop-model .coop-actions { margin-top: 10px; }
-.coop-drag { margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: #f6f4f8; }
-.coop-drag-heading { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
-.coop-drag-heading label { font-size: 15px; font-weight: 700; color: #473852; }
-.coop-drag-heading span { color: #5b4568; font-size: 14px; font-variant-numeric: tabular-nums; }
-.coop-drag p { font-size: 13px; color: #615868; margin: 3px 0 0; }
-.coop-drag input[type="range"] {
-  display: block; width: 100%; height: 44px; min-height: 44px; margin: 0; padding: 0;
-  background: transparent; border: 0; border-radius: 0; cursor: ew-resize;
-  appearance: none; accent-color: var(--coop-plum); touch-action: pan-y;
-}
-.coop-drag input::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(to right, #84639a var(--shared), #d8d1dd var(--shared)); }
-.coop-drag input::-moz-range-track { height: 8px; border-radius: 8px; background: #d8d1dd; }
-.coop-drag input::-moz-range-progress { height: 8px; border-radius: 8px; background: #84639a; }
-.coop-drag input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 3px solid white; border-radius: 50%; background: #79568d; box-shadow: 0 0 0 1px #79568d; }
-.coop-drag input::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid white; border-radius: 50%; background: #79568d; box-shadow: 0 0 0 1px #79568d; }
-.coop-ticks { display: flex; justify-content: space-between; margin-top: -4px; font-size: 12px; color: #615868; }
-.coop-model .coop-share-note { margin: 9px 0 0; }
-.coop-quotient { display: flex; justify-content: center; align-items: start; gap: clamp(6px, 2vw, 22px); padding: 12px 5px; margin-top: 10px; background: #eff4ea; border-radius: 10px; }
-.coop-quotient > div { display: grid; justify-items: center; }
-.coop-quotient b, .coop-quotient > span { font-size: 24px; line-height: 1.2; }
-.coop-quotient small { font-size: 12px; text-align: center; }
-.coop-board-heading, .coop-counts, .coop-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.coop-board-heading, .coop-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .coop-board-heading { justify-content: space-between; }
 .coop-lesson h2 { margin: 0; font-size: 21px; }
-.coop-counts span {
-  background: #fcf0d8;
-  color: var(--coop-amber);
-  padding: 3px 10px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.coop-counts span:last-child { background: #f1eaf6; color: var(--coop-plum); }
-.coop-counts b { font-size: 16px; }
 .coop-lesson .coop-instruction { margin: 7px 0 14px; font-size: 14px; color: #58695e; }
 .coop-yard {
   display: grid;
@@ -134,26 +57,43 @@
   .coop-yard button[aria-pressed="true"]:hover { background: #eadcf1; border-color: #b29bbf; }
 }
 .coop-yard svg { display: block; width: 100%; max-width: 88px; }
-.coop-meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
-.coop-meter { text-align: center; padding: 9px 4px; background: #edf0e9; border: 1px solid #dce3d6; border-radius: 9px; }
-.coop-meter > span { display: block; font-size: 14px; font-weight: 650; }
-.coop-meter strong { display: block; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.22; font-variant-numeric: tabular-nums; }
-.coop-meter i { display: inline-block; font-style: normal; }
-.coop-meter small { font-size: 14px; font-weight: 600; }
-.coop-meter > b { display: inline-block; margin-top: 3px; font-size: 13px; padding: 1px 5px; border-radius: 5px; }
-.coop-leg-meter { color: #783e14; background: #fdf1dd; border-color: #e5cba7; }
-.coop-rabbit-meter { color: #523767; background: #f2eafa; border-color: #d7c6e0; }
-.coop-meters[data-direction="up"] :is(.coop-leg-meter, .coop-rabbit-meter) > b { background: #d8edda; color: #25563a; }
-.coop-meters[data-direction="down"] :is(.coop-leg-meter, .coop-rabbit-meter) > b { background: #ffe0d0; color: #813c22; }
-.coop-gap { text-align: right; color: var(--coop-plum); font-size: 15px; }
-.coop-gap[data-state="match"] { color: #366949; }
-.coop-gap[data-state="over"] { color: #95572b; }
+
+.coop-yard button { position: relative; padding: 2px 2px 18px; }
+.coop-yard button[aria-pressed="true"] { --coop-extra-foot: #af74c1; --coop-extra-line: #704784; }
+.coop-yard button.coop-just-changed { border-color: #765188; box-shadow: inset 0 0 0 1px #765188; }
+.coop-yard button > span {
+  position: absolute; bottom: 1px; inset-inline: 0; color: #613c75;
+  font-size: 12px; line-height: 17px; font-weight: 750; text-align: center;
+}
+.coop-yard button > span[data-returned] { color: #884c25; }
+.coop-gap { color: #614674; font-size: 15px; }
+.coop-lesson .coop-step { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 8px 12px; margin: 8px 0; border-radius: 8px; background: #f2edf6; color: #573f67; }
+.coop-step span { font-weight: bold; font-variant-numeric: tabular-nums; }
+.coop-meters { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 8px 0; border: 1px solid #dfe5dd; border-radius: 10px; overflow: hidden; text-align: center; }
+.coop-meters > div { padding: 5px 1px; }
+.coop-meters > div + div { border-left: 1px solid #e4e7df; }
+.coop-meters > div:last-child { background: #fcf1dc; color: #824d24; }
+.coop-meters small { display: block; font-size: 13px; }
+.coop-meters strong { display: block; font-size: clamp(25px, 3vw, 36px); line-height: 1.3; font-variant-numeric: tabular-nums; }
+.coop-meters i { display: inline-block; font-style: normal; }
+.coop-meters em { font-size: 13px; font-style: normal; }
+.coop-drag { margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: #f6f4f8; }
+.coop-drag label { font-weight: 700; color: #493954; }
+.coop-drag input[type="range"] {
+  display: block; width: 100%; height: 44px; min-height: 44px; margin: 0; padding: 0;
+  background: transparent; border: 0; border-radius: 0; cursor: ew-resize;
+  appearance: none; accent-color: var(--coop-plum); touch-action: pan-y;
+}
+.coop-drag input::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(to right, #84639a var(--shared), #d8d1dd var(--shared)); }
+.coop-drag input::-moz-range-track { height: 8px; border-radius: 8px; background: #d8d1dd; }
+.coop-drag input::-moz-range-progress { height: 8px; border-radius: 8px; background: #84639a; }
+.coop-drag input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 3px solid white; border-radius: 50%; background: #79568d; box-shadow: 0 0 0 1px #79568d; }
+.coop-drag input::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid white; border-radius: 50%; background: #79568d; box-shadow: 0 0 0 1px #79568d; }
+.coop-ticks { display: flex; justify-content: space-between; margin-top: -4px; font-size: 12px; color: #615868; }
 .coop-actions { margin-top: 17px; }
 .coop-solution { margin-top: 18px; padding: 16px 18px; border-radius: 12px; background: #eef5ea; }
 .coop-solution h3 { color: #305d41; }
 .coop-solution p { margin: 5px 0; font-size: 14px; }
-.coop-solution .coop-check { margin-top: 10px; padding-top: 9px; border-top: 1px solid #d1ddcb; }
-.coop-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (min-width: 851px) and (max-width: 1030px), (max-width: 730px) {
   .coop-yard { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
@@ -163,20 +103,11 @@
   .coop-body { padding: 17px 14px; }
   .coop-key { gap: 16px; }
   .coop-key figure { display: flex; align-items: center; gap: 4px; }
-  .coop-key figure > svg { width: 47px; margin: 0; }
-  .coop-sharing { grid-template-columns: 1fr; gap: 6px; }
-  .coop-pile [data-pile] { min-height: 28px; }
-  .coop-pile .coop-leg { width: 18px; }
-  .coop-strip > div { padding: 7px; }
+  .coop-key svg { width: 47px; margin: 0; }
   .coop-board-heading { gap: 6px; }
-  .coop-counts { gap: 4px; }
-  .coop-counts span { padding: 2px 7px; }
   .coop-yard { grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px 5px; gap: 4px 1px; }
 }
 @media (max-width: 365px) {
   .coop-yard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .coop-meters { gap: 4px; }
-  .coop-drag { padding-inline: 8px; }
-  .coop-meter > span, .coop-meter > b { font-size: 12px; }
   .coop-lesson h2 { font-size: 19px; }
 }

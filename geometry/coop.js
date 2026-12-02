@@ -55,11 +55,20 @@
     return '<svg class="coop-leg" viewBox="0 0 16 22" aria-hidden="true" focusable="false"><use href="#coop-leg"/></svg>'.repeat(count);
   }
 
+  function counters(inYard = false) {
+    return `<div class="coop-meters" role="group" aria-label="笼里现在的数量">
+      <div class="coop-meter"><span>总头数</span><strong>17 <small>个</small></strong><b>始终不变</b></div>
+      <div class="coop-meter coop-leg-meter"><span>现在的腿数</span><strong><i data-meter-legs ${inYard ? 'data-legs' : ''}></i> <small>条</small></strong><b data-leg-delta>目标 42 条</b></div>
+      <div class="coop-meter coop-rabbit-meter"><span>兔子数</span><strong><i data-meter-rabbits></i> <small>只</small></strong><b data-rabbit-delta>从 0 只开始</b></div>
+    </div>`;
+  }
+
   function mount(workspace) {
     document.body.classList.add('coop-active');
     const animals = Array(heads).fill(false);
     let timer = null;
     let paused = false;
+    let lastRabbitCount = null;
 
     workspace.innerHTML = `<article class="coop-lesson">
       ${drawings}
@@ -91,6 +100,13 @@
             <div class="coop-pile"><b>还没分的腿</b><span data-remaining></span><div data-pile></div></div>
             <div class="coop-recipients"><b>每一组给一只兔子</b><div data-recipients></div><small data-group-sum></small></div>
           </div>
+          <div class="coop-drag">
+            <div class="coop-drag-heading"><label for="coop-share-range">拖动分腿</label><span>目标 42 条腿 · <b data-drag-gap></b></span></div>
+            ${counters()}
+            <p id="coop-drag-help">向右拖一格，给一只兔子补 2 条腿；向左拖一格，收回 2 条腿。</p>
+            <input id="coop-share-range" type="range" min="0" max="${missingLegs / extraPerRabbit}" step="1" value="0" aria-describedby="coop-drag-help">
+            <div class="coop-ticks" aria-hidden="true">${Array.from({length: missingLegs / extraPerRabbit + 1}, (_, i) => `<span>${i} 组</span>`).join('')}</div>
+          </div>
           <div class="coop-actions"><button type="button" class="primary" data-give>分出 2 条腿</button><button type="button" data-take>收回 2 条腿</button></div>
           <p class="coop-share-note" data-share-note></p>
           <div class="coop-quotient" hidden>
@@ -102,11 +118,8 @@
         </div>
         <p class="coop-instruction">先假设全是鸡。点一只鸡，把它换成兔子。再点一次就能换回来。</p>
         <div class="coop-yard" role="group" aria-label="笼子里的 17 只动物"></div>
-        <div class="coop-reading">
-          <div><small>头数</small><strong>17 <em>个</em></strong></div>
-          <div><small>现在的腿数</small><strong><span data-legs></span> <em>条</em></strong></div>
-          <div class="coop-gap"><b data-gap></b></div>
-        </div>
+        ${counters(true)}
+        <div class="coop-gap"><b data-gap></b></div>
         <div class="coop-actions"><button class="primary" type="button" data-play></button>
           <button type="button" data-reset>重新开始</button></div>
         <p class="coop-sr" role="status" aria-atomic="true"></p>
@@ -123,6 +136,9 @@
     const yard = find('.coop-yard');
     const play = find('[data-play]');
     const reset = find('[data-reset]');
+    const range = find('#coop-share-range');
+    const panels = Array.from(workspace.querySelectorAll('.coop-meters'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const buttons = animals.map((_, index) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -163,6 +179,27 @@
       return note;
     }
 
+    function updateCounters(rabbits, legs) {
+      const change = lastRabbitCount === null ? 0 : rabbits - lastRabbitCount;
+      lastRabbitCount = rabbits;
+      for (const panel of panels) {
+        const legNumber = panel.querySelector('[data-meter-legs]');
+        const rabbitNumber = panel.querySelector('[data-meter-rabbits]');
+        legNumber.textContent = legs;
+        rabbitNumber.textContent = rabbits;
+        if (!change) continue;
+        const verb = change > 0 ? '刚多' : '刚少';
+        panel.querySelector('[data-leg-delta]').textContent = `${verb} ${Math.abs(change) * extraPerRabbit} 条`;
+        panel.querySelector('[data-rabbit-delta]').textContent = `${verb} ${Math.abs(change)} 只`;
+        panel.dataset.direction = change > 0 ? 'up' : 'down';
+        for (const number of [legNumber, rabbitNumber]) {
+          if (reducedMotion.matches || !number.animate) continue;
+          number.getAnimations().forEach(animation => animation.cancel());
+          number.animate([{transform:'scale(1)'}, {transform:'scale(1.18)',offset:.35}, {transform:'scale(1)'}], {duration:360,easing:'ease-out'});
+        }
+      }
+    }
+
     function refresh() {
       const rabbits = animals.filter(Boolean).length;
       const legs = startingLegs + extraPerRabbit * rabbits;
@@ -177,7 +214,12 @@
       });
       find('[data-chickens]').textContent = heads - rabbits;
       find('[data-rabbits]').textContent = rabbits;
-      find('[data-legs]').textContent = legs;
+      updateCounters(rabbits, legs);
+      const groups = Math.min(rabbits, Number(range.max));
+      range.value = groups;
+      range.style.setProperty('--shared', `${100 * groups / Number(range.max)}%`);
+      range.setAttribute('aria-valuetext', `已分 ${groups} 组，${groups * extraPerRabbit} 条腿`);
+      find('[data-drag-gap]').textContent = gap === 0 ? '正好' : difference;
       find('[data-gap]').textContent = difference;
       find('.coop-gap').dataset.state = gap === 0 ? 'match' : gap < 0 ? 'over' : 'under';
       const shareNote = showGroups(rabbits, gap);
@@ -187,16 +229,24 @@
       reset.disabled = !rabbits && timer === null && !paused;
     }
 
-    find('[data-give]').onclick = () => {
+    function setRabbitCount(count) {
       stop();
-      animals[animals.indexOf(false)] = true;
+      const change = count - animals.filter(Boolean).length;
+      for (let i = 0; i < Math.abs(change); i++) {
+        if (change > 0) animals[animals.indexOf(false)] = true;
+        else animals[animals.lastIndexOf(true)] = false;
+      }
       refresh();
+    }
+    range.onpointerdown = () => {
+      if (timer !== null) {
+        stop();
+        refresh();
+      }
     };
-    find('[data-take]').onclick = () => {
-      stop();
-      animals[animals.lastIndexOf(true)] = false;
-      refresh();
-    };
+    range.oninput = () => setRabbitCount(range.valueAsNumber);
+    find('[data-give]').onclick = () => setRabbitCount(animals.filter(Boolean).length + 1);
+    find('[data-take]').onclick = () => setRabbitCount(animals.filter(Boolean).length - 1);
 
     play.onclick = () => {
       if (timer !== null) {

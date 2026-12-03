@@ -111,3 +111,42 @@
   .coop-yard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .coop-lesson h2 { font-size: 19px; }
 }
+.coop-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.coop-presets button {
+  padding: 8px 13px;
+  font-size: 13px;
+  min-height: 40px;
+}
+.coop-presets button[aria-pressed="true"] {
+  background: #f2eafa;
+  border-color: #79568d;
+  color: #533666;
+  font-weight: 700;
+}
+.coop-custom-box {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid #e1dce8;
+  border-radius: 10px;
+  background: #faf8fc;
+}
+.coop-custom-box summary {
+  font-size: 13px;
+  color: #5e4471;
+}
+.coop-custom-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-top: 12px;
+}
+.coop-custom-form label {
+  flex: 1 1 130px;
+  min-width: 115px;
+}

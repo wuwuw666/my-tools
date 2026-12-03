@@ -1,0 +1,45 @@
+.division-lesson{--division-active:#a64e13;--division-highlight:#fff0c0}
+.division-lesson .division-examples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}
+.division-lesson .division-examples button{text-align:left;padding:10px 11px;min-width:0}
+.division-examples strong{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.division-examples span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.division-lesson .division-examples button[aria-pressed=true]{background:#eaf1e5;border-color:#66876a;box-shadow:inset 3px 0 #66876a}
+.division-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0;padding:10px 0;position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
+.division-toolbar label{margin-left:auto;min-width:115px}
+.division-hint{background:#fff0ba;color:#74501a;padding:9px 13px;border-radius:8px;font-size:13px}
+.division-progress{display:flex;gap:12px;align-items:center;margin:15px 0}
+.division-progress input{flex:1;min-width:0;accent-color:#43674b;padding:0}
+.division-progress output{font-size:12px;color:var(--muted);white-space:nowrap}
+.division-conversion{padding:14px 17px;border:1px solid var(--line);border-radius:12px;background:#f5f7f0;margin:15px 0;font-size:14px}
+.division-conversion p:last-child{margin:0}
+.division-conversion strong{color:#325a3f}
+.division-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,.86fr);gap:22px;align-items:start}
+.division-board{border:1px solid var(--line);border-radius:14px;background:#fcfcf8;padding:12px 8px;min-width:0;position:relative}
+.division-board svg{display:block;width:100%;max-width:410px;margin:auto;overflow:visible;color:var(--ink);font-family:"Consolas","SFMono-Regular",monospace;font-size:26px;font-variant-numeric:tabular-nums}
+.division-board .division-board-label{color:var(--muted);font-size:12px;padding:0 8px 4px}
+.division-board svg text{fill:currentColor;text-anchor:middle}
+.division-board svg .division-place{font-family:"Microsoft YaHei",sans-serif;font-size:11px;fill:#6a7d6e}
+.division-board svg .division-added{fill:#986122}
+.division-board svg .division-focus{fill:var(--division-active);font-weight:700;animation:division-reveal .45s ease-out both}
+.division-board svg .division-cell{fill:var(--division-highlight);stroke:#dfb54f;stroke-width:1}
+.division-board svg .division-rule{fill:none;stroke:#536a60;stroke-width:1.7}
+.division-board svg .division-arrow{fill:none;stroke:#b06a21;stroke-width:1.4;stroke-dasharray:4 4;animation:division-reveal .55s ease-out both}
+.division-explanation{padding:19px 18px;background:#f1f5ed;border-radius:13px;position:sticky;top:16px}
+.division-explanation .division-step-kind{font-size:12px;color:var(--muted);margin-bottom:8px}
+.division-explanation h3{font-size:18px}
+.division-explanation .division-calculation{font-size:22px;font-weight:700;color:#96501c;line-height:1.65;overflow-wrap:anywhere;margin:16px 0}
+.division-explanation p:last-child{font-size:14px;margin:0;line-height:1.95}
+.division-transcript{padding-left:27px}
+.division-transcript li{padding:8px 0;font-size:14px}
+.division-transcript button{width:100%;text-align:left}
+.division-transcript button[aria-current=step]{border-color:#8b7336;background:#fff4d2}
+.division-transcript p{font-size:13px;color:var(--muted);margin:6px 0 0}
+@keyframes division-reveal{from{opacity:.3;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.division-lesson *{animation:none!important;transition:none!important}}
+@media(max-width:1050px){.division-lesson .division-examples{grid-template-columns:repeat(2,minmax(0,1fr))}.division-stage{grid-template-columns:minmax(0,1fr)}.division-explanation{position:static;grid-row:1}.division-board svg{max-width:350px}}
+@media(max-width:600px){.division-toolbar label{margin:0;flex:1}.division-toolbar button{flex:1;white-space:nowrap;padding:10px}.division-lesson .division-examples strong{font-size:15px}.division-explanation{padding:15px}.division-explanation .division-calculation{font-size:20px}.division-stage{gap:14px}.division-progress{gap:8px}}
+.division-custom{padding:14px 16px;margin:14px 0 18px;border:1px solid var(--line);border-radius:12px;background:#f8faf5}
+.division-custom-fields{display:flex;align-items:end;flex-wrap:wrap;gap:10px}
+.division-custom-fields label{flex:1 1 130px;min-width:110px}
+.division-custom-fields .division-op{font-size:22px;font-weight:700;padding-bottom:9px;color:var(--muted)}
+.division-custom p.mini-note{margin:8px 0 0}

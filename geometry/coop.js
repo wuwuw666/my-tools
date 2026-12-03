@@ -1,15 +1,9 @@
 (function () {
   'use strict';
 
-  const heads = 17;
-  const targetLegs = 42;
-  const chickenLegs = 2;
-  const rabbitLegs = 4;
-  const startingLegs = heads * chickenLegs;
-  const extraPerRabbit = rabbitLegs - chickenLegs;
-  const missingLegs = targetLegs - startingLegs;
+  const C = window.CoopLesson;
 
-  // Draw each foot separately so children can count the legs in the pictures.
+  // 单独画出每只脚，让孩子可以直接在图里数腿
   const drawings = `<svg class="coop-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <defs>
       <symbol id="coop-hen" viewBox="0 0 96 78">
@@ -50,42 +44,67 @@
 
   function mount(workspace) {
     document.body.classList.add('coop-active');
-    // Keep the order so dragging back restores the chicken most recently changed.
+    let problem = C.validateProblem(C.presets[0].heads, C.presets[0].targetLegs);
+    let activePresetId = C.presets[0].id;
+    // 记录变为兔子的槽位顺序，滑杆往回拖时按最近变兔的顺序变回鸡
     const rabbitPlaces = [];
-    const solution = missingLegs / extraPerRabbit;
+    let buttons = [];
     let timer = null;
     let paused = false;
 
     workspace.innerHTML = `<article class="coop-lesson">
       ${drawings}
       <header class="coop-intro">
-        <div><p class="coop-topic">数学实验室 <span>/</span> 图解应用题</p>
-          <h1>鸡兔同笼</h1><p class="coop-question">笼子里有 <strong>17 个头</strong>、<strong>42 条腿</strong>。<br>兔子和鸡各有几只？</p></div>
+        <div>
+          <p class="coop-topic">数学实验室 <span>/</span> 图解应用题</p>
+          <h1>鸡兔同笼</h1>
+          <p class="coop-question">笼子里有 <strong data-q-heads>17 个头</strong>、<strong data-q-legs>42 条腿</strong>。<br>兔子和鸡各有几只？</p>
+        </div>
         <div class="coop-key">
           <figure>${picture(false)}<figcaption>鸡 <b>2</b> 条腿</figcaption></figure>
           <figure>${picture(true)}<figcaption>兔 <b>4</b> 条腿</figcaption></figure>
         </div>
       </header>
       <div class="coop-body">
+        <div class="coop-presets" role="group" aria-label="选择鸡兔同笼题目">
+          ${C.presets
+            .map(
+              (p, i) =>
+                `<button type="button" data-preset="${p.id}" aria-pressed="${i === 0}">${p.label}</button>`
+            )
+            .join('')}
+        </div>
+        <details class="coop-custom-box">
+          <summary>自己出一道鸡兔同笼</summary>
+          <form class="coop-custom-form" data-custom-form>
+            <label>总头数（2～30）<input type="number" min="2" max="30" step="1" data-custom-heads value="17" required></label>
+            <label>总腿数（偶数）<input type="number" min="4" max="120" step="2" data-custom-legs value="42" required></label>
+            <button type="submit" class="primary">换进笼子</button>
+          </form>
+          <p class="mini-note" data-custom-error role="status"></p>
+        </details>
         <div class="coop-board-heading"><h2>把鸡换成兔子</h2><b class="coop-gap" data-gap></b></div>
-        <p class="coop-instruction">先假设 17 只都是鸡。拖动滑杆、点一只动物，或按「演示换法」，看笼子里哪一只变了。</p>
-        <div class="coop-yard" role="group" aria-label="笼子里的 17 只动物"></div>
+        <p class="coop-instruction" data-instruction></p>
+        <div class="coop-yard" role="group" aria-label="笼子里的动物"></div>
         <p class="coop-step" role="status" aria-atomic="true"><b data-change></b><span data-sum></span></p>
         <div class="coop-meters" aria-label="笼内数量">
-          <div><small>头数</small><strong>17 <em>个</em></strong></div>
+          <div><small>头数</small><strong><i data-heads>17</i> <em>个</em></strong></div>
           <div><small>鸡</small><strong><i data-chickens></i> <em>只</em></strong></div>
           <div><small>兔子</small><strong><i data-rabbits></i> <em>只</em></strong></div>
           <div><small>总腿数</small><strong><i data-legs></i> <em>条</em></strong></div>
         </div>
         <div class="coop-drag">
           <label for="coop-swap">拖动换鸡兔</label>
-          <input id="coop-swap" type="range" min="0" max="${heads}" step="1" value="0" aria-describedby="coop-swap-help">
+          <input id="coop-swap" type="range" min="0" max="17" step="1" value="0" aria-describedby="coop-swap-help">
           <div id="coop-swap-help" class="coop-ticks"><span>← 换回鸡</span><span>换成兔子 →</span></div>
         </div>
-        <div class="coop-actions"><button class="primary" type="button" data-play></button><button type="button" data-reset>重新开始</button></div>
+        <div class="coop-actions">
+          <button class="primary" type="button" data-play></button>
+          <button type="button" data-reset>重新开始</button>
+        </div>
         <section class="coop-solution" hidden>
-          <h3>刚好！4 只兔子，13 只鸡。</h3>
-          <p>从 34 条腿到 42 条腿，一共多了 8 条。每换一只多 2 条，所以换了 <b>8 ÷ 2 = 4</b> 只兔子，剩下 <b>17 − 4 = 13</b> 只鸡。</p>
+          <h3 data-sol-title></h3>
+          <p data-sol-text></p>
         </section>
       </div>
     </article>`;
@@ -95,20 +114,6 @@
     const range = find('#coop-swap');
     const play = find('[data-play]');
     const reset = find('[data-reset]');
-    const buttons = Array.from({length: heads}, (_, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.addEventListener('click', () => {
-        stop();
-        const before = rabbitPlaces.length;
-        const pos = rabbitPlaces.indexOf(index);
-        if (pos === -1) rabbitPlaces.push(index);
-        else rabbitPlaces.splice(pos, 1);
-        draw(before);
-      });
-      yard.append(button);
-      return button;
-    });
 
     function stop(canResume = false) {
       clearInterval(timer);
@@ -121,11 +126,57 @@
       reset.disabled = rabbitPlaces.length === 0 && timer === null && !paused;
     }
 
+    function rebuildYard() {
+      yard.replaceChildren();
+      yard.setAttribute('aria-label', `笼子里的 ${problem.heads} 只动物`);
+      buttons = Array.from({ length: problem.heads }, (_, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          stop();
+          const before = rabbitPlaces.length;
+          const pos = rabbitPlaces.indexOf(index);
+          if (pos === -1) rabbitPlaces.push(index);
+          else rabbitPlaces.splice(pos, 1);
+          draw(before);
+        });
+        yard.append(button);
+        return button;
+      });
+    }
+
+    function applyProblem(nextProblem, presetId) {
+      stop();
+      problem = nextProblem;
+      activePresetId = presetId;
+      rabbitPlaces.length = 0;
+      find('[data-q-heads]').textContent = `${problem.heads} 个头`;
+      find('[data-q-legs]').textContent = `${problem.targetLegs} 条腿`;
+      find('[data-heads]').textContent = String(problem.heads);
+      find('[data-instruction]').textContent = `先假设 ${problem.heads} 只都是鸡。拖动滑杆、点一只动物，或按「演示换法」，看笼子里哪一只变了。`;
+      find('[data-custom-heads]').value = String(problem.heads);
+      find('[data-custom-legs]').value = String(problem.targetLegs);
+      range.max = String(problem.heads);
+      range.value = '0';
+      find('[data-sol-title]').textContent = `刚好！${problem.rabbits} 只兔子，${problem.chickens} 只鸡。`;
+      find('[data-sol-text]').innerHTML =
+        problem.missingLegs === 0
+          ? `全部按鸡算正好是 ${problem.startingLegs} 条腿，不需要换成兔子，所以是 <b>0</b> 只兔子、<b>${problem.chickens}</b> 只鸡。`
+          : `从 ${problem.startingLegs} 条腿到 ${problem.targetLegs} 条腿，一共多了 ${problem.missingLegs} 条。每换一只多 2 条，所以换了 <b>${problem.missingLegs} ÷ 2 = ${problem.rabbits}</b> 只兔子，剩下 <b>${problem.heads} − ${problem.rabbits} = ${problem.chickens}</b> 只鸡。`;
+
+      workspace.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.preset === activePresetId));
+      });
+      rebuildYard();
+      draw();
+    }
+
     function draw(before = null) {
       const rabbits = rabbitPlaces.length;
       const delta = before === null ? 0 : rabbits - before;
-      const legs = startingLegs + rabbits * extraPerRabbit;
-      const changeLegs = Math.abs(delta) * extraPerRabbit;
+      const status = C.evaluateState(problem, rabbits);
+      const changeLegs = Math.abs(delta) * problem.extraPerRabbit;
+
       buttons.forEach((button, index) => {
         const rabbit = rabbitPlaces.includes(index);
         const changed = button.getAttribute('aria-pressed') !== String(rabbit);
@@ -137,39 +188,51 @@
         const badge = rabbit ? '<span>＋2 条</span>' : returned ? '<span data-returned>−2 条</span>' : '';
         button.innerHTML = picture(rabbit) + badge;
       });
-      find('[data-chickens]').textContent = heads - rabbits;
-      find('[data-rabbits]').textContent = rabbits;
-      find('[data-legs]').textContent = legs;
-      const gap = targetLegs - legs;
-      find('[data-gap]').textContent = gap === 0 ? '正好 42 条腿' : gap > 0 ? `还差 ${gap} 条腿` : `比题目多 ${-gap} 条腿`;
+
+      find('[data-chickens]').textContent = String(status.chickens);
+      find('[data-rabbits]').textContent = String(status.rabbits);
+      find('[data-legs]').textContent = String(status.legs);
+      find('[data-gap]').textContent =
+        status.gap === 0
+          ? `正好 ${problem.targetLegs} 条腿`
+          : status.gap > 0
+            ? `还差 ${status.gap} 条腿`
+            : `比题目多 ${-status.gap} 条腿`;
+
       const note = find('[data-change]');
       const sum = find('[data-sum]');
       if (delta) {
         const count = Math.abs(delta);
-        note.textContent = delta > 0 ? `${count} 只鸡换成兔子，多 ${changeLegs} 条腿` : `${count} 只兔子换回鸡，少 ${changeLegs} 条腿`;
-        sum.textContent = `${startingLegs + before * extraPerRabbit} ${delta > 0 ? '+' : '−'} ${changeLegs} = ${legs} 条`;
+        note.textContent =
+          delta > 0 ? `${count} 只鸡换成兔子，多 ${changeLegs} 条腿` : `${count} 只兔子换回鸡，少 ${changeLegs} 条腿`;
+        sum.textContent = `${problem.startingLegs + before * problem.extraPerRabbit} ${delta > 0 ? '+' : '−'} ${changeLegs} = ${status.legs} 条`;
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
           for (const number of [find('[data-rabbits]'), find('[data-legs]')]) {
             number.getAnimations().forEach(animation => animation.cancel());
-            number.animate([{transform:'scale(1)'}, {transform:'scale(1.14)',offset:.35}, {transform:'scale(1)'}], {duration:320});
+            number.animate(
+              [{ transform: 'scale(1)' }, { transform: 'scale(1.14)', offset: 0.35 }, { transform: 'scale(1)' }],
+              { duration: 320 }
+            );
           }
         }
       } else {
-        note.textContent = '先按 17 只鸡来数腿';
-        sum.textContent = `17 × 2 = ${startingLegs} 条`;
+        note.textContent = `先按 ${problem.heads} 只鸡来数腿`;
+        sum.textContent = `${problem.heads} × 2 = ${problem.startingLegs} 条`;
       }
-      range.value = rabbits;
-      range.style.setProperty('--shared', `${100 * rabbits / heads}%`);
-      range.setAttribute('aria-valuetext', `${rabbits} 只兔子，${heads - rabbits} 只鸡，${legs} 条腿`);
-      find('.coop-solution').hidden = gap !== 0;
+
+      range.value = String(rabbits);
+      range.style.setProperty('--shared', `${(100 * rabbits) / problem.heads}%`);
+      range.setAttribute('aria-valuetext', `${rabbits} 只兔子，${status.chickens} 只鸡，${status.legs} 条腿`);
+      find('.coop-solution').hidden = !status.solved;
       controls();
     }
 
     function setCount(count) {
       const before = rabbitPlaces.length;
       if (count === before) return;
-      if (count < before) rabbitPlaces.splice(count);
-      else {
+      if (count < before) {
+        rabbitPlaces.splice(count);
+      } else {
         for (let i = 0; rabbitPlaces.length < count; i++) {
           if (!rabbitPlaces.includes(i)) rabbitPlaces.push(i);
         }
@@ -177,34 +240,79 @@
       draw(before);
     }
 
-    range.onpointerdown = () => { stop(); controls(); };
-    range.oninput = () => { stop(); setCount(range.valueAsNumber); controls(); };
-    reset.onclick = () => { stop(); rabbitPlaces.length = 0; draw(); };
+    workspace.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.onclick = () => {
+        const preset = C.presets.find(p => p.id === btn.dataset.preset);
+        if (!preset) return;
+        find('[data-custom-error]').textContent = '';
+        applyProblem(C.validateProblem(preset.heads, preset.targetLegs), preset.id);
+      };
+    });
+
+    find('[data-custom-form]').onsubmit = e => {
+      e.preventDefault();
+      try {
+        const nextProblem = C.validateProblem(find('[data-custom-heads]').value, find('[data-custom-legs]').value);
+        find('[data-custom-error]').textContent = `已切换到自定义题目：${nextProblem.heads} 个头、${nextProblem.targetLegs} 条腿。`;
+        applyProblem(nextProblem, '');
+      } catch (err) {
+        find('[data-custom-error]').textContent = err.message;
+      }
+    };
+
+    range.onpointerdown = () => {
+      stop();
+      controls();
+    };
+    range.oninput = () => {
+      stop();
+      setCount(range.valueAsNumber);
+      controls();
+    };
+    reset.onclick = () => {
+      stop();
+      rabbitPlaces.length = 0;
+      draw();
+    };
     play.onclick = () => {
-      if (timer !== null) stop(true);
-      else {
-        if (rabbitPlaces.length === solution) {
+      if (timer !== null) {
+        stop(true);
+      } else {
+        if (rabbitPlaces.length === problem.rabbits) {
           rabbitPlaces.length = 0;
           draw();
         }
         paused = false;
-        timer = setInterval(() => {
-          setCount(rabbitPlaces.length + Math.sign(solution - rabbitPlaces.length));
-          if (rabbitPlaces.length === solution) { stop(); controls(); }
-        }, 1500);
+        if (problem.rabbits === 0) {
+          draw();
+        } else {
+          timer = setInterval(() => {
+            setCount(rabbitPlaces.length + Math.sign(problem.rabbits - rabbitPlaces.length));
+            if (rabbitPlaces.length === problem.rabbits) {
+              stop();
+              controls();
+            }
+          }, 1500);
+        }
       }
       controls();
     };
+
     function onVisibility() {
-      if (document.hidden && timer !== null) { stop(true); controls(); }
+      if (document.hidden && timer !== null) {
+        stop(true);
+        controls();
+      }
     }
     document.addEventListener('visibilitychange', onVisibility);
-    draw();
+    applyProblem(problem, activePresetId);
+
     return () => {
       stop();
       document.removeEventListener('visibilitychange', onVisibility);
       document.body.classList.remove('coop-active');
     };
   }
-  window.CoopUI = {mount};
+
+  window.CoopUI = { mount };
 })();
